@@ -2,6 +2,8 @@
 
 def read_file(filename):
     try:
-    with open(filename, "r") as file:
-        content = file.read()
-        return content
+        with open(filename, "r") as file:
+            content = file.read()
+            return content
+    except FileNotFoundError:
+        return f"Error: '{filename}' file not found." 
