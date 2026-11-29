@@ -10,3 +10,5 @@ def get_time_date():
 # Printing the rendom number
 def roll_dic():
     return random.randint(1,6)
+
+
