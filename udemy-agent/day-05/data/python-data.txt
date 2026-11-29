@@ -1,0 +1,97 @@
+Q1. How do you read a whole .txt file in Python?
+Use with open(), which closes the file automatically:
+
+python
+with open("notes.txt", "r", encoding="utf-8") as f:
+    content = f.read()
+
+Q2. How do you read a .txt file line by line?
+Loop over the file object. It's memory-efficient for large files:
+
+python
+with open("notes.txt", encoding="utf-8") as f:
+    for line in f:
+        print(line.strip())
+
+Q3. What's the difference between "w" and "a" modes?
+"w" overwrites the file (or creates it), while "a" appends to the end without deleting existing content.
+
+python
+with open("log.txt", "a", encoding="utf-8") as f:
+    f.write("New entry\n")
+
+Q4. Why use encoding="utf-8"?
+Without it, Python uses the system default encoding, which can cause UnicodeDecodeError or garbled text, especially with non-English characters. Specifying UTF-8 makes your code behave the same on every machine.
+
+Q5. How do you check that a .txt file exists before reading it?
+Use pathlib:
+
+python
+from pathlib import Path
+p = Path("notes.txt")
+if p.exists():
+    print(p.read_text(encoding="utf-8"))
+
+Q6. What is a "local agent" in this context?
+A local agent is a program, often driven by a locally running LLM (e.g., via Ollama or llama.cpp), that decides which Python functions ("tools") to call to complete a task. It runs on your own machine, so your .txt files never leave it.
+
+Q7. How do you expose a .txt-reading function as a tool for a local agent?
+Write a plain function with a clear docstring, then describe it in a tool schema:
+
+python
+def read_text_file(path: str) -> str:
+    """Read and return the contents of a .txt file."""
+    with open(path, encoding="utf-8") as f:
+        return f.read()
+
+tools = [{
+    "type": "function",
+    "function": {
+        "name": "read_text_file",
+        "description": "Read a .txt file and return its contents",
+        "parameters": {
+            "type": "object",
+            "properties": {"path": {"type": "string"}},
+            "required": ["path"]
+        }
+    }
+}]
+
+Q8. How does the agent actually "call" the function?
+The model doesn't run code. It returns a structured request such as {"name": "read_text_file", "arguments": {"path": "notes.txt"}}. Your Python code reads that, runs the real function, and sends the result back to the model:
+
+python
+import json
+available = {"read_text_file": read_text_file}
+
+call = response["message"]["tool_calls"][0]["function"]
+result = available[call["name"]](**call["arguments"])
+
+Q9. How do you keep a local agent from reading files it shouldn't?
+Restrict it to a safe folder and validate paths, which blocks tricks like ../../secret.txt:
+
+python
+from pathlib import Path
+BASE = Path("agent_files").resolve()
+
+def safe_read(name: str) -> str:
+    p = (BASE / name).resolve()
+    if BASE not in p.parents or p.suffix != ".txt":
+        raise ValueError("Access denied")
+    return p.read_text(encoding="utf-8")
+
+Q10. What does a minimal local agent loop look like?
+
+python
+import ollama, json
+
+messages = [{"role": "user", "content": "Summarize notes.txt"}]
+resp = ollama.chat(model="llama3.1", messages=messages, tools=tools)
+
+while resp["message"].get("tool_calls"):
+    messages.append(resp["message"])
+    for tc in resp["message"]["tool_calls"]:
+        fn = tc["function"]
+        output = available[fn["name"]](**fn["arguments"])
+        messages.append({"role": "tool", "content": output})
+    resp = ollama.chat(model="llama3.1", messages=messages, tools=tools)
