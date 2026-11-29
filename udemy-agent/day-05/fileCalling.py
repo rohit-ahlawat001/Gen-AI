@@ -1,6 +1,7 @@
 # Read open .txt file for the questions
 
 def read_file(filename):
+    try:
     with open(filename, "r") as file:
-        content = file.read
+        content = file.read()
         return content
