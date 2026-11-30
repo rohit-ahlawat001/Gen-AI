@@ -24,11 +24,19 @@ while True:
     if user_input.lower() == "quit":
         print("Goodbye, Have a Great day!")
         break
+        
     try:
         print("Getting your response hold on! one sec")
         message.append({
             "role": "user",
             "content": user_input
+        })
+        response = llm.invoke(message)
+        assistant_response = response.content[0]["text"]
+        print("\n Assistant: ", assistant_response)
+        message.append({
+            "role": "Assistant",
+            "content": assistant_response
         })
     except Exception as e:
         print(f"\n input error: {e}")
