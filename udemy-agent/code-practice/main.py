@@ -13,7 +13,7 @@ llm = ChatGoogleGenerativeAI(
 
 message = [
     {
-        "role": "you are the helpful AI assistant that provide assistant to User in polite way"
+        "role": "system",
+        "content": "you are the helpful AI assistant that provide assistant to User in polite way"
     }
 ]
-
