@@ -24,3 +24,8 @@ while True:
     if user_input.lower() == "quit":
         print("Goodbye, Have a Great day!")
         break
+    try:
+        print("Getting your response hold on! one sec")
+        message.append()
+    except Exception as e:
+        print(f"\n input error: {e}")
