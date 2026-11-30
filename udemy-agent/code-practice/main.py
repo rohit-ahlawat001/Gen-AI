@@ -17,3 +17,10 @@ message = [
         "content": "you are the helpful AI assistant that provide assistant to User in polite way"
     }
 ]
+
+while True:
+    user_input = input("\nAsk Something: ").strip().lower()
+
+    if user_input.lower() == "quit":
+        print("Goodbye, Have a Great day!")
+        break
