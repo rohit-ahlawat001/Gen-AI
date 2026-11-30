@@ -9,5 +9,11 @@ llm = ChatGoogleGenerativeAI(
     max_tokens = 30
 )
 
-print("llm working", llm)
+# print("llm working", llm)
+
+message = [
+    {
+        "role": "you are the helpful AI assistant that provide assistant to User in polite way"
+    }
+]
 
