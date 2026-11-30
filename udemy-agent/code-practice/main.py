@@ -26,6 +26,9 @@ while True:
         break
     try:
         print("Getting your response hold on! one sec")
-        message.append()
+        message.append({
+            "role": "user",
+            "content": user_input
+        })
     except Exception as e:
         print(f"\n input error: {e}")
