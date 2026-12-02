@@ -14,3 +14,5 @@ def get_file_content(filename):
         with open(filename, "r") as file:
             content = file.read()
             return content
+    except FileNotFoundError:
+        return f"Error: '{filename}' file not found."
