@@ -1,0 +1,7 @@
+pypdf
+python-docx
+python-dotenv
+langchain-google-genai
+langchain-text-splitters
+langchain-chroma
+chromadb
